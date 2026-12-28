@@ -552,26 +552,52 @@
   /* Situations courantes : article le plus précis, vérifié dans la base.
      g : groupes de mots (il faut un mot de chaque groupe) ; ids : articles ciblés. */
   var CASES = [
+    { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'],
+      note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Prévenez votre employeur par écrit, et adressez-vous à la CPAM et à un médecin.' },
     { g: [['vestiaire', 'vestiaires', 'lavabo', 'douche'], ['pause', 'repos', 'restauration', 'repas', 'manger', 'cantine', 'salle']], ids: ['R4228-2', 'R4228-22', 'R4228-1'] },
     { g: [['pause', 'repos'], ['temps', 'minute', 'minutes', 'heure', 'heures', 'six', 'quotidien', 'journee']], ids: ['L3121-16'] },
     { g: [['heure', 'heures'], ['supplementaire', 'supplementaires', 'sup', 'supp']], ids: ['L3121-28', 'L3121-36'] },
     { g: [['conge', 'conges']], ids: ['L3141-3', 'L3141-24'] },
     { g: [['demission', 'demissionne', 'demissionner', 'preavis']], ids: ['L1237-1'] },
-    { g: [['licencie', 'licenciement', 'licencier']], ids: ['L1234-1'] },
+    { g: [['licencie', 'licenciement', 'licencier', 'renvoye', 'renvoi']], ids: ['L1232-1', 'L1234-1'] },
     { g: [['bulletin', 'fiche', 'paie', 'payslip']], ids: ['L3243-2'] },
-    { g: [['repos'], ['quotidien', 'soir', 'nuit', 'journee']], ids: ['L3131-1'] }
+    { g: [['repos'], ['quotidien', 'soir', 'nuit', 'journee']], ids: ['L3131-1'] },
+    { g: [['inapte', 'inaptitude']], ids: ['L1226-10', 'L1226-12'] },
+    { g: [['arret', 'maladie', 'malade']], ids: ['L1226-1'] },
+    { g: [['essai', 'periode']], ids: ['L1221-19'] },
+    { g: [['cdd', 'determinee', 'determine']], ids: ['L1243-1'] },
+    { g: [['rupture'], ['conventionnelle', 'convention']], ids: ['L1237-11'] },
+    { g: [['enceinte', 'grossesse', 'maternite', 'bebe']], ids: ['L1225-4', 'L1225-17'] },
+    { g: [['harcelement', 'harcele', 'harcelee', 'humilie', 'humiliee']], ids: ['L1152-1'] },
+    { g: [['discrimination', 'discrimine', 'discriminee', 'handicap']], ids: ['L1132-1'] },
+    { g: [['nuit', 'nocturne']], ids: ['L3122-1'] },
+    { g: [['salaire'], ['mois', 'retard', 'paye', 'payer', 'impaye', 'verse', 'virement']], ids: ['L3242-1', 'L3245-1'] },
+    { g: [['retenue', 'retenir', 'retenu']], ids: ['L3251-1'] },
+    { g: [['partiel']], ids: ['L3123-6'] },
+    { g: [['visite', 'medecin', 'medical', 'suivi']], ids: ['L4624-1'] },
+    { g: [['sante', 'securite', 'risque', 'danger', 'dangereux']], ids: ['L4121-1', 'L4121-2'] }
   ];
 
+  function caseMatches(c, t) {
+    return c.g.every(function (group) {
+      return group.some(function (w) { return t.indexOf(' ' + w) !== -1; });
+    });
+  }
   function casePicks(q) {
     var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
     var out = [];
     CASES.forEach(function (c) {
-      var ok = c.g.every(function (group) {
-        return group.some(function (w) { return t.indexOf(' ' + w) !== -1; });
-      });
-      if (ok) c.ids.forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
+      if (caseMatches(c, t)) c.ids.forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
     });
     return out.slice(0, 3);
+  }
+  function caseNotes(q) {
+    var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
+    var out = [];
+    CASES.forEach(function (c) {
+      if (c.note && caseMatches(c, t)) out.push(c.note);
+    });
+    return out;
   }
 
   function rank(q, limit) {
@@ -745,8 +771,9 @@
         summary: found.length
           ? 'Voici les articles du Code du travail les plus proches de votre question. Lisez-les pour vérifier votre situation.'
           : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
-        note: 'Le service de réponse personnalisée n\'est pas encore branché.' +
-          (company && !obs.length ? ' Aucun passage des règles de ' + company.name + ' ne correspond à votre question.' : ''),
+        note: caseNotes(session.question).concat(
+          company && !obs.length ? ['Aucun passage des règles de ' + company.name + ' ne correspond à votre question.'] : []
+        ).join(' ') || 'Cette version classe les articles par mots-clés, sans analyse personnalisée. Lisez-les et vérifiez votre situation.',
         observations: obs,
         articles: found
       });
@@ -1085,6 +1112,11 @@
   });
 
   renderCompanySelect();
+
+  /* Hors réseau : l'application et la base d'articles restent disponibles après une première ouverture en ligne */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 
   fetch('data/articles.json')
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
