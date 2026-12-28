@@ -553,8 +553,26 @@
      g : groupes de mots (il faut un mot de chaque groupe) ; ids : articles ciblés. */
   var CASES = [
     { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'],
-      note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Prévenez votre employeur par écrit, et adressez-vous à la CPAM et à un médecin.' },
-    { g: [['vestiaire', 'vestiaires', 'lavabo', 'douche'], ['pause', 'repos', 'restauration', 'repas', 'manger', 'cantine', 'salle']], ids: ['R4228-2', 'R4228-22', 'R4228-1'] },
+      note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Adressez-vous à la CPAM et à un médecin.',
+      q: [
+        { key: 'arret', label: 'Avez-vous été soigné ou arrêté ?', options: ['Oui, soigné ou arrêté', 'Non'] },
+        { key: 'employeur', label: 'Votre employeur est-il prévenu ?', options: ['Oui, par écrit', 'Oui, à l\'oral', 'Non, pas encore'] },
+        { key: 'lieu', label: 'L\'accident a-t-il eu lieu pendant le travail ou sur le trajet ?', options: ['Pendant le travail', 'Sur le trajet', 'Je ne sais pas'] }
+      ],
+      rules: [
+        { key: 'lieu', value: 'Sur le trajet', drop: ['L1226-7', 'L1226-10'], note: 'Un accident de trajet n\'est pas couvert par l\'article L1226-7 : il relève du Code de la sécurité sociale. Adressez-vous à la CPAM.' },
+        { key: 'employeur', value: 'Non, pas encore', note: 'Prévenez votre employeur par écrit, sans attendre.' },
+        { key: 'arret', value: 'Oui, soigné ou arrêté', note: 'Gardez vos arrêts de travail et vos comptes rendus médicaux : ils servent à la déclaration.' }
+      ] },
+    { g: [['vestiaire', 'vestiaires', 'lavabo', 'douche'], ['pause', 'repos', 'restauration', 'repas', 'manger', 'cantine', 'salle']], ids: ['R4228-2', 'R4228-22', 'R4228-1'],
+      q: [
+        { key: 'isole', label: 'Le vestiaire est-il dans un local séparé des lieux de travail ?', options: ['Oui', 'Non', 'Je ne sais pas'] },
+        { key: 'restau', label: 'Y a-t-il un local pour manger ?', options: ['Oui', 'Non', 'Je ne sais pas'] }
+      ],
+      rules: [
+        { key: 'isole', value: 'Non', note: 'Les vestiaires collectifs doivent être dans un local isolé des locaux de travail (R4228-2) : signalez-le à votre employeur ou au CSE.' },
+        { key: 'restau', value: 'Non', note: 'Dans les entreprises d\'au moins 50 salariés, un local de restauration doit être mis à disposition (R4228-22) : signalez-le à votre employeur ou au CSE.' }
+      ] },
     { g: [['pause', 'repos'], ['temps', 'minute', 'minutes', 'heure', 'heures', 'six', 'quotidien', 'journee']], ids: ['L3121-16'] },
     { g: [['heure', 'heures'], ['supplementaire', 'supplementaires', 'sup', 'supp']], ids: ['L3121-28', 'L3121-36'] },
     { g: [['conge', 'conges']], ids: ['L3141-3', 'L3141-24'] },
@@ -759,27 +777,63 @@
           '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
         return;
       }
-      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i, ex: excerptOf(r.a, session.question), pick: !!r.pick }; });
-      var obs = [];
-      if (company) {
-        companyExcerpts(companyById($('company-select').value), session.question).forEach(function (e) {
-          obs.push({ point: 'Extrait de « ' + company.name + ' » (' + e.doc + ')', seen: e.text, rule: '', status: 'rule' });
-        });
+      var qs = clarifyFor(session.question);
+      if (qs && !session.clarified) {
+        session.clarified = true;
+        renderClarify(qs);
+        return;
       }
-      renderAnswer({
-        verdict: 'review',
-        summary: found.length
-          ? 'Voici les articles du Code du travail les plus proches de votre question. Lisez-les pour vérifier votre situation.'
-          : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
-        note: caseNotes(session.question).concat(
-          company && !obs.length ? ['Aucun passage des règles de ' + company.name + ' ne correspond à votre question.'] : []
-        ).join(' ') || 'Cette version classe les articles par mots-clés, sans analyse personnalisée. Lisez-les et vérifiez votre situation.',
-        observations: obs,
-        articles: found
-      });
+      localAnswer({});
       return;
     }
     send(company);
+  }
+
+  /* Questions à poser avant la réponse, pour les situations qui en ont */
+  function clarifyFor(q) {
+    var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
+    for (var i = 0; i < CASES.length; i++) {
+      if (CASES[i].q && caseMatches(CASES[i], t)) return CASES[i].q;
+    }
+    return null;
+  }
+
+  /* Réponse sans IA, affinée par les réponses aux questions */
+  function localAnswer(answers) {
+    var company = companyPayload();
+    var q = session.question;
+    var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
+    var extraNotes = [];
+    var drop = [];
+    CASES.forEach(function (c) {
+      if (!caseMatches(c, t)) return;
+      (c.rules || []).forEach(function (r) {
+        if (answers[r.key] === r.value) {
+          extraNotes.push(r.note);
+          if (r.drop) drop = drop.concat(r.drop);
+        }
+      });
+    });
+    var found = rank(q, 6).filter(function (r) { return drop.indexOf(r.a.i) === -1; }).slice(0, 4).map(function (r) {
+      return { id: r.a.i, ex: excerptOf(r.a, q), pick: !!r.pick };
+    });
+    var obs = [];
+    if (company) {
+      companyExcerpts(companyById($('company-select').value), q).forEach(function (e) {
+        obs.push({ point: 'Extrait de « ' + company.name + ' » (' + e.doc + ')', seen: e.text, rule: '', status: 'rule' });
+      });
+    }
+    var notes = caseNotes(q).concat(extraNotes);
+    if (company && !obs.length) notes.push('Aucun passage des règles de ' + company.name + ' ne correspond à votre question.');
+    renderAnswer({
+      verdict: 'review',
+      summary: found.length
+        ? 'Voici les articles du Code du travail les plus proches de votre question. Lisez-les pour vérifier votre situation.'
+        : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
+      note: notes.join(' ') || 'Cette version classe les articles par mots-clés, sans analyse personnalisée. Lisez-les et vérifiez votre situation.',
+      observations: obs,
+      articles: found
+    });
   }
 
   function send(company) {
@@ -978,10 +1032,14 @@
       submit();
     }
   });
-  $('clarify-go').addEventListener('click', function () { send(companyPayload()); });
+  $('clarify-go').addEventListener('click', function () {
+    if (!API_URL) { localAnswer(collectAnswers()); return; }
+    send(companyPayload());
+  });
   $('clarify-skip').addEventListener('click', function () {
     if (!session) return;
     session.answers = {};
+    if (!API_URL) { localAnswer({}); return; }
     send(companyPayload());
   });
   $('to-draft').addEventListener('click', openDraft);
