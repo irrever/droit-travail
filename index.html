@@ -88,6 +88,7 @@
   .art-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .art-num { font-weight: 700; color: var(--accent); }
   .art-ctx { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .excerpt { font-size: 14px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 9px 11px; margin-top: 8px; line-height: 1.55; }
   .art-text { display: none; margin-top: 10px; font-size: 15px; white-space: pre-line; line-height: 1.6; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   .art-text.open { display: block; }
   .toggle { background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; padding: 6px 0; font-size: 14px; }
@@ -514,10 +515,14 @@
   }
 
   /* ---------- Recherche : langage courant, synonymes, numéros ---------- */
-  function queryTerms(q) {
-    var base = norm(q).replace(/[^a-z0-9\s\-]/g, ' ').split(/\s+/).filter(function (t) {
+  function baseTerms(q) {
+    var words = norm(q).replace(/[^a-z0-9\s\-]/g, ' ').split(/\s+/).filter(function (t) {
       return t.length >= 3 && !STOP[t];
     });
+    return words.filter(function (t, i) { return words.indexOf(t) === i; });
+  }
+  function queryTerms(q) {
+    var base = baseTerms(q);
     var terms = [];
     base.forEach(function (t) {
       terms.push(t);
@@ -526,6 +531,22 @@
     return terms.filter(function (t, i) { return terms.indexOf(t) === i; });
   }
   function stemOf(t) { return t.length >= 6 ? t.slice(0, 5) : t; }
+
+  /* Extrait de l'article autour du premier mot trouvé */
+  function excerptOf(a, q) {
+    var stems = baseTerms(q).map(stemOf);
+    var best = -1;
+    var body = norm(a.x);
+    for (var k = 0; k < stems.length; k++) {
+      var p = body.indexOf(stems[k]);
+      if (p !== -1 && (best === -1 || p < best)) best = p;
+    }
+    if (best === -1) return a.x.slice(0, 220).trim() + (a.x.length > 220 ? '…' : '');
+    var start = Math.max(0, best - 90);
+    var end = Math.min(a.x.length, best + 170);
+    var out = (start > 0 ? '…' : '') + a.x.slice(start, end).trim() + (end < a.x.length ? '…' : '');
+    return out;
+  }
 
   function rank(q, limit) {
     if (!DATA) return [];
@@ -538,6 +559,7 @@
     var terms = queryTerms(q);
     if (!terms.length) return [];
     var stems = terms.map(stemOf);
+    var mainStems = baseTerms(q).map(stemOf);
     var scored = [];
     DATA.articles.forEach(function (a) {
       var s = 0;
@@ -545,6 +567,13 @@
         if (a._n.indexOf(stems[k]) !== -1) s += 1;
         if (a._c.indexOf(stems[k]) !== -1) s += 2;
       }
+      /* Bonus : chaque mot principal de la question trouvé dans l'article */
+      var covered = 0;
+      mainStems.forEach(function (st) {
+        if (a._n.indexOf(st) !== -1 || a._c.indexOf(st) !== -1) covered++;
+      });
+      s += covered * 6;
+      if (mainStems.length > 1 && covered === mainStems.length) s += 10;
       if (s > 0) scored.push({ s: s, a: a });
     });
     scored.sort(function (x, y) { return y.s - x.s; });
@@ -620,6 +649,7 @@
       html += '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
         '<button class="toggle" type="button" data-target="t' + i + '">Voir l\'article</button></div>' +
         '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        (r.ex ? '<div class="excerpt">' + esc(r.ex) + '</div>' : '') +
         '<div class="art-text" id="t' + i + '">' + esc(a.x) + '</div></div>';
     });
     $('articles').innerHTML = html;
@@ -665,10 +695,11 @@
     var company = companyPayload();
     if (!API_URL) {
       if (session.image) {
-        $('photo-area').innerHTML = '<div class="msg info">L\'analyse de photo n\'est pas encore disponible : le service d\'analyse n\'est pas encore branché.</div>';
+        $('photo-area').innerHTML = '<div class="msg info">L\'analyse de photo n\'est pas disponible dans cette version. Tapez votre question dans la zone du haut, puis lisez les articles proposés.</div>' +
+          '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
         return;
       }
-      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i }; });
+      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i, ex: excerptOf(r.a, session.question) }; });
       var obs = [];
       if (company) {
         companyExcerpts(companyById($('company-select').value), session.question).forEach(function (e) {
@@ -846,6 +877,7 @@
       return '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
         '<button class="toggle" type="button" data-target="' + key + '">Voir</button></div>' +
         '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        '<div class="excerpt">' + esc(excerptOf(a, $('sq').value.trim())) + '</div>' +
         '<div class="art-text" id="' + key + '">' + esc(a.x) + '</div></div>';
     }).join('');
     if (all.length > list.length) {
