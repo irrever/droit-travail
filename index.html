@@ -88,6 +88,7 @@
   .art-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .art-num { font-weight: 700; color: var(--accent); }
   .art-ctx { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pick { display: inline-block; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-bg); border-radius: 8px; padding: 3px 9px; margin-top: 6px; }
   .excerpt { font-size: 14px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 9px 11px; margin-top: 8px; line-height: 1.55; }
   .art-text { display: none; margin-top: 10px; font-size: 15px; white-space: pre-line; line-height: 1.6; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   .art-text.open { display: block; }
@@ -548,6 +549,31 @@
     return out;
   }
 
+  /* Situations courantes : article le plus précis, vérifié dans la base.
+     g : groupes de mots (il faut un mot de chaque groupe) ; ids : articles ciblés. */
+  var CASES = [
+    { g: [['vestiaire', 'vestiaires', 'lavabo', 'douche'], ['pause', 'repos', 'restauration', 'repas', 'manger', 'cantine', 'salle']], ids: ['R4228-2', 'R4228-22', 'R4228-1'] },
+    { g: [['pause', 'repos'], ['temps', 'minute', 'minutes', 'heure', 'heures', 'six', 'quotidien', 'journee']], ids: ['L3121-16'] },
+    { g: [['heure', 'heures'], ['supplementaire', 'supplementaires', 'sup', 'supp']], ids: ['L3121-28', 'L3121-36'] },
+    { g: [['conge', 'conges']], ids: ['L3141-3', 'L3141-24'] },
+    { g: [['demission', 'demissionne', 'demissionner', 'preavis']], ids: ['L1237-1'] },
+    { g: [['licencie', 'licenciement', 'licencier']], ids: ['L1234-1'] },
+    { g: [['bulletin', 'fiche', 'paie', 'payslip']], ids: ['L3243-2'] },
+    { g: [['repos'], ['quotidien', 'soir', 'nuit', 'journee']], ids: ['L3131-1'] }
+  ];
+
+  function casePicks(q) {
+    var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
+    var out = [];
+    CASES.forEach(function (c) {
+      var ok = c.g.every(function (group) {
+        return group.some(function (w) { return t.indexOf(' ' + w) !== -1; });
+      });
+      if (ok) c.ids.forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
+    });
+    return out.slice(0, 3);
+  }
+
   function rank(q, limit) {
     if (!DATA) return [];
     var num = norm(q).replace(/[\s.]/g, '').toUpperCase();
@@ -556,8 +582,14 @@
       var direct = DATA.articles.filter(function (a) { return a.i.replace(/-/g, '').indexOf(key) === 0; });
       return direct.slice(0, limit).map(function (a) { return { s: 10, a: a }; });
     }
+    var picks = casePicks(q);
+    var pickRes = [];
+    picks.forEach(function (id) {
+      var pa = articleById(id);
+      if (pa) pickRes.push({ s: 1000, a: pa, pick: true });
+    });
     var terms = queryTerms(q);
-    if (!terms.length) return [];
+    if (!terms.length) return pickRes.slice(0, limit);
     var stems = terms.map(stemOf);
     var mainStems = baseTerms(q).map(stemOf);
     var scored = [];
@@ -577,7 +609,8 @@
       if (s > 0) scored.push({ s: s, a: a });
     });
     scored.sort(function (x, y) { return y.s - x.s; });
-    return scored.slice(0, limit);
+    var rest = scored.filter(function (r) { return picks.indexOf(r.a.i) === -1; });
+    return pickRes.concat(rest).slice(0, limit);
   }
 
   /* Extraits des règles de l'entreprise les plus proches de la question */
@@ -649,6 +682,7 @@
       html += '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
         '<button class="toggle" type="button" data-target="t' + i + '">Voir l\'article</button></div>' +
         '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        (r.pick ? '<div class="pick">Le plus proche de votre situation</div>' : '') +
         (r.ex ? '<div class="excerpt">' + esc(r.ex) + '</div>' : '') +
         '<div class="art-text" id="t' + i + '">' + esc(a.x) + '</div></div>';
     });
@@ -699,7 +733,7 @@
           '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
         return;
       }
-      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i, ex: excerptOf(r.a, session.question) }; });
+      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i, ex: excerptOf(r.a, session.question), pick: !!r.pick }; });
       var obs = [];
       if (company) {
         companyExcerpts(companyById($('company-select').value), session.question).forEach(function (e) {
@@ -877,6 +911,7 @@
       return '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
         '<button class="toggle" type="button" data-target="' + key + '">Voir</button></div>' +
         '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        (r.pick ? '<div class="pick">Le plus proche de votre situation</div>' : '') +
         '<div class="excerpt">' + esc(excerptOf(a, $('sq').value.trim())) + '</div>' +
         '<div class="art-text" id="' + key + '">' + esc(a.x) + '</div></div>';
     }).join('');
