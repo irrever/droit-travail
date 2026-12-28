@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FAF9F5">
+<title>Droit du travail</title>
+<style>
+  :root {
+    --bg: #FAF9F5; --card: #FFFFFF; --ink: #141413; --muted: #5B5B57;
+    --line: #D9D6CC; --accent: #3D5A80; --accent-soft: #E8EEF5;
+    --warn-bg: #F1EFE8; --amber-bg: #FBEBD9; --amber: #8A4B0B;
+    --green-bg: #E6F0EA; --green: #2F6B4F; --red-bg: #F6E0DC; --red: #8C2A1E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 0 18px calc(28px + env(safe-area-inset-bottom)); }
+  header { padding: calc(20px + env(safe-area-inset-top)) 0 6px; }
+  h1 { margin: 0; font-size: 26px; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  .lead { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+  .notice { background: var(--warn-bg); color: var(--muted); font-size: 13px; border-radius: 12px; padding: 11px 13px; margin: 14px 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+  .view[hidden], [hidden] { display: none !important; }
+  label.q { display: block; font-weight: 700; font-size: 16px; margin: 0 0 8px; }
+  textarea { width: 100%; min-height: 104px; font: inherit; font-size: 17px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); resize: none; }
+  textarea.draft { min-height: 220px; font-size: 16px; line-height: 1.6; }
+  textarea.short { min-height: 90px; font-size: 16px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 16px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  textarea:focus, input:focus, button:focus-visible, select:focus, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn { display: block; width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 14px; padding: 14px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 12px; text-align: center; }
+  .btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+  .btn.danger { background: #fff; color: var(--red); border: 1px solid #E2B5AD; }
+  .btn.small-btn { display: inline-block; width: auto; font-size: 14px; padding: 9px 14px; margin-top: 0; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .preset { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 8px 13px; font-size: 14px; cursor: pointer; }
+  .or { text-align: center; color: var(--muted); font-size: 14px; margin: 14px 0; }
+  .photo-box { border: 2px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; background: #fff; position: relative; }
+  .photo-box p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .photo-box input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .mode-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mode-row button { flex: 1; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; font: inherit; font-size: 14px; cursor: pointer; }
+  .mode-row button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .file-btn { display: inline-block; background: var(--accent); color: #fff; border-radius: 12px; padding: 12px 18px; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .file-btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+  .rules { text-align: left; background: var(--warn-bg); color: var(--muted); font-size: 13px; border-radius: 12px; padding: 11px 13px; margin: 0 0 12px; }
+  .rules ul { margin: 6px 0 0; padding-left: 18px; }
+  .confirm { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 14px; margin: 10px 0; }
+  .confirm input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .preview { display: block; max-width: 100%; max-height: 260px; margin: 6px auto 10px; border-radius: 12px; border: 1px solid var(--line); }
+  .msg { font-size: 14px; border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .msg.warn { background: var(--amber-bg); color: var(--amber); }
+  .msg.info { background: var(--warn-bg); color: var(--muted); }
+  .badge { display: inline-block; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .badge.ok { background: var(--green-bg); color: var(--green); }
+  .badge.review { background: var(--amber-bg); color: var(--amber); }
+  .badge.bad { background: var(--red-bg); color: var(--red); }
+  .answer-text { font-size: 16px; margin: 0; }
+  .obs { margin-top: 14px; }
+  .obs-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+  .obs-item b { display: block; margin-bottom: 2px; font-size: 14px; }
+  .obs-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-bottom: 4px; }
+  .obs-tag.ok { background: var(--green-bg); color: var(--green); }
+  .obs-tag.review { background: var(--amber-bg); color: var(--amber); }
+  .obs-tag.issue { background: var(--red-bg); color: var(--red); }
+  .obs-tag.rule { background: var(--accent-soft); color: var(--accent); }
+  ul.todo { margin: 0; padding-left: 20px; font-size: 15px; }
+  ul.todo li { margin-bottom: 6px; }
+  .q-item { margin-bottom: 14px; }
+  .q-item p { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  .company-pick { margin-bottom: 12px; }
+  .company-pick small { display: block; margin-top: 6px; }
+  .fmt { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .fmt button { flex: 1; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; font: inherit; font-size: 15px; cursor: pointer; }
+  .fmt button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 12px 0; }
+  .row:first-child { border-top: none; padding-top: 0; }
+  .row .name { font-weight: 700; font-size: 16px; }
+  .row .sub { font-size: 13px; color: var(--muted); }
+  .row .acts { display: flex; gap: 8px; flex: none; }
+  .doc { border-top: 1px solid var(--line); padding: 10px 0; }
+  .doc:first-child { border-top: none; }
+  .art { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .art-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .art-num { font-weight: 700; color: var(--accent); }
+  .art-ctx { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .art-text { display: none; margin-top: 10px; font-size: 15px; white-space: pre-line; line-height: 1.6; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .art-text.open { display: block; }
+  .toggle { background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; padding: 6px 0; font-size: 14px; }
+  .small { font-size: 13px; color: var(--muted); }
+  .sep { height: 1px; background: var(--line); margin: 22px 0; }
+  .search input { width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); }
+  .search .hint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+  .search .more-btn { display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 11px; font: inherit; font-size: 15px; cursor: pointer; color: var(--ink); margin-top: 10px; }
+  footer { padding: 6px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Droit du travail</h1>
+    <p class="lead">Posez votre question, prenez en photo un document ou votre lieu de travail. Vous obtenez une réponse simple.</p>
+  </header>
+
+  <div class="notice">Information générale, qui ne remplace pas un avis juridique. Votre question et vos photos sont effacées dès la fin de la session. Vos entreprises restent uniquement sur votre téléphone.</div>
+
+  <!-- Vue 1 : question ou photo -->
+  <section class="view" id="v-ask">
+    <div class="card">
+      <div class="company-pick">
+        <label class="q" for="company-select">Entreprise concernée</label>
+        <select id="company-select" aria-describedby="company-help"></select>
+        <small class="small" id="company-help">Choisissez votre entreprise si votre question concerne son règlement. <a href="#" id="go-companies" style="color:var(--accent);font-weight:700">Gérer mes entreprises</a></small>
+      </div>
+      <label class="q" for="question">Votre question</label>
+      <textarea id="question" placeholder="Ex. : Mon vestiaire est dans la salle de pause. Est-ce normal ?"></textarea>
+      <div class="presets">
+        <button class="preset" type="button" data-q="Mes heures supplémentaires doivent-elles être payées plus ?">Heures sup</button>
+        <button class="preset" type="button" data-q="Combien de jours de congés payés ai-je par an ?">Congés payés</button>
+        <button class="preset" type="button" data-q="Quel est le préavis si je démissionne ?">Démission</button>
+      </div>
+      <button class="btn" id="ask" type="button">Obtenir une réponse</button>
+    </div>
+
+    <div class="or">ou</div>
+
+    <div class="card">
+      <div class="mode-row" role="group" aria-label="Type de photo">
+        <button type="button" data-mode="document" aria-pressed="true">Un document</button>
+        <button type="button" data-mode="lieu" aria-pressed="false">Mon lieu de travail</button>
+      </div>
+      <div class="photo-box">
+        <div id="mode-help"><p>Photographiez une fiche de paie, un contrat ou un affichage. Cadrez le document en entier, à plat et bien éclairé.</p></div>
+        <label class="file-btn" for="photo">Prendre une photo</label>
+        <input type="file" id="photo" accept="image/*" capture="environment">
+        <div id="photo-area"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vue 2 : précisions demandées -->
+  <section class="view card" id="v-clarify" hidden>
+    <h2>Quelques précisions</h2>
+    <p class="small">Ces informations permettent une réponse adaptée à votre situation. Vous pouvez passer.</p>
+    <div id="clarify-list" style="margin-top:12px"></div>
+    <button class="btn" id="clarify-go" type="button">Obtenir ma réponse</button>
+    <button class="btn ghost" id="clarify-skip" type="button">Passer</button>
+  </section>
+
+  <!-- Vue 3 : réponse -->
+  <section class="view card" id="v-answer" hidden aria-live="polite">
+    <div id="badge" class="badge review">À vérifier</div>
+    <p class="answer-text" id="answer-text"></p>
+    <div id="answer-note"></div>
+    <div id="observations"></div>
+    <h2 style="margin-top:16px">Ce que vous pouvez faire</h2>
+    <ul class="todo" id="actions"></ul>
+    <button class="btn" id="to-draft" type="button">Rédiger un message</button>
+    <div id="articles"></div>
+    <button class="btn ghost" id="reset" type="button">Nouvelle question</button>
+  </section>
+
+  <!-- Vue 4 : rédaction du message -->
+  <section class="view card" id="v-draft" hidden>
+    <h2>Rédiger un message</h2>
+    <p class="small">Le texte est à relire, à compléter et à signer par vous. L'application n'envoie rien.</p>
+
+    <label class="q" for="d-recipient" style="margin-top:14px">Destinataire</label>
+    <select id="d-recipient">
+      <option value="employeur">Employeur</option>
+      <option value="ressources humaines">Service des ressources humaines</option>
+      <option value="représentant du CSE">Représentant du CSE</option>
+      <option value="inspection du travail">Inspection du travail</option>
+    </select>
+
+    <label class="q" style="margin-top:14px">Format</label>
+    <div class="fmt">
+      <button type="button" data-fmt="court" aria-pressed="true">Message court</button>
+      <button type="button" data-fmt="lettre" aria-pressed="false">Lettre formelle</button>
+    </div>
+
+    <button class="btn" id="d-gen" type="button">Générer le message</button>
+    <div id="d-msg"></div>
+    <textarea id="d-text" class="draft" hidden aria-label="Message généré"></textarea>
+    <div id="d-actions" hidden>
+      <button class="btn" id="d-copy" type="button">Copier le texte</button>
+      <button class="btn ghost" id="d-share" type="button">Partager</button>
+    </div>
+    <button class="btn ghost" id="d-back" type="button">Retour à la réponse</button>
+  </section>
+
+  <!-- Vue 5 : liste des entreprises -->
+  <section class="view card" id="v-companies" hidden>
+    <h2>Mes entreprises</h2>
+    <p class="small">Ajoutez votre entreprise, puis ses règles internes. Elles restent sur ce téléphone.</p>
+    <div id="company-list" style="margin-top:12px"></div>
+    <label class="q" for="new-name" style="margin-top:16px">Nouvelle entreprise</label>
+    <input type="text" id="new-name" maxlength="60" placeholder="Nom que vous lui donnez">
+    <button class="btn" id="add-company" type="button">Ajouter cette entreprise</button>
+    <button class="btn ghost" id="companies-back" type="button">Retour aux questions</button>
+  </section>
+
+  <!-- Vue 6 : détail d'une entreprise -->
+  <section class="view card" id="v-company" hidden>
+    <h2 id="company-title">Entreprise</h2>
+    <label class="q" for="rename" style="margin-top:8px">Nom</label>
+    <input type="text" id="rename" maxlength="60">
+    <button class="btn ghost" id="rename-save" type="button">Enregistrer le nom</button>
+
+    <h2 style="margin-top:20px">Règles internes</h2>
+    <div id="doc-list"></div>
+    <div id="doc-msg"></div>
+
+    <label class="q" for="doc-text" style="margin-top:16px">Ajouter du texte</label>
+    <textarea id="doc-text" class="short" placeholder="Collez ici le texte du règlement, d'une note ou d'un accord"></textarea>
+    <button class="btn" id="doc-text-add" type="button">Ajouter ce texte</button>
+
+    <div class="or">ou</div>
+    <div class="photo-box">
+      <p>Ajoutez une photo des pages du règlement, ou un fichier texte.</p>
+      <label class="file-btn ghost" for="doc-file">Ajouter une photo ou un fichier</label>
+      <input type="file" id="doc-file" accept="image/*,.txt,text/plain">
+    </div>
+
+    <button class="btn danger" id="company-delete" type="button">Supprimer cette entreprise</button>
+    <button class="btn ghost" id="company-back" type="button">Retour à mes entreprises</button>
+  </section>
+
+  <div class="sep"></div>
+
+  <section class="search">
+    <h2>Chercher un article</h2>
+    <input id="sq" type="search" placeholder="Décrivez la situation, ou tapez un mot ou un numéro" aria-label="Rechercher un article" autocomplete="off">
+    <p class="hint" id="shint">Exemples : « salle de pause », « heures sup », « L3121-36 »</p>
+    <div id="sresults"></div>
+  </section>
+
+  <footer>Source : Code du travail, version du 15 janvier 2025.</footer>
+</div>
+
+<script>
+(function () {
+  /* Adresse du service d'analyse IA. Vide tant que le service n'est pas branché. */
+  var API_URL = 'https://eurreqteoxxymruhxray.supabase.co/functions/v1/ask';
+  /* Clé publique (anon) du projet Supabase : à remplir sur votre Mac, jamais dans le chat. */
+  var API_KEY = 'sb_publishable_dMn6NZCL_TWiuZNyiwtIOg_pMLd1NlG';
+
+  var COMP_KEY = 'droit-travail-entreprises-v1';
+  var MAX_TEXT = 120000;
+  var MAX_DOC_PER_COMPANY = 20;
+
+  var DATA = null;
+  var STOP = {};
+  ('le la les de des du un une et en a au aux pour que qui quoi est sont suis ai je il elle on dans sur par avec ce cette ces pas ne ou sans si mon ma mes mais plus peut peuvent dois doit puis-je ai-je combien quel quelle quels quelles employeur normal normale comment faut fait fais vais va vous nous ils ont avoir etre suis-je').split(' ').forEach(function (w) { STOP[w] = true; });
+
+  var SYN = {
+    pause: ['repos', 'restauration'], repos: ['pause'],
+    vestiaire: ['vestiaires', 'lavabos'], vestiaires: ['vestiaire'],
+    sup: ['supplementaire'], supplementaires: ['sup'],
+    conges: ['conge'], conge: ['conges'],
+    preavis: ['rupture', 'demission'], demission: ['demissionner', 'rupture'], demissionne: ['demission'],
+    licencie: ['licenciement'], licenciement: ['licencie'],
+    patron: ['employeur'], chef: ['employeur'],
+    salaire: ['remuneration'], paie: ['salaire', 'remuneration', 'bulletin'],
+    horaire: ['horaires', 'duree'], horaires: ['horaire', 'duree'],
+    enceinte: ['grossesse', 'maternite'],
+    casque: ['protection', 'individuelle'], lunettes: ['protection', 'individuelle'], gants: ['protection', 'individuelle'],
+    dimanche: ['repos'],
+    chauffage: ['chauffage', 'temperature', 'aeration'], chaleur: ['temperature', 'chauffage'],
+    accident: ['accident', 'securite'], affichage: ['affichage', 'affiche']
+  };
+
+  var session = null; /* données en mémoire uniquement, effacées à la fin */
+  var draftFormat = 'court';
+  var photoMode = 'document';
+  var searchShown = 20;
+  var companies = loadCompanies();
+  var editingId = null;
+
+  var HELP = {
+    document: '<p>Photographiez une fiche de paie, un contrat ou un affichage. Cadrez le document en entier, à plat et bien éclairé.</p>',
+    lieu: '<div class="rules"><b>Photographiez les lieux, pas les personnes.</b><ul>' +
+      '<li>Cadrez l\'affichage, le vestiaire, le local ou le poste, sans personne identifiable.</li>' +
+      '<li>Ne photographiez pas si le règlement intérieur ou votre employeur l\'interdit.</li>' +
+      '<li>L\'analyse donne des points à vérifier. Elle ne remplace pas une visite de l\'inspection du travail.</li></ul></div>'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function norm(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  var VIEWS = ['v-ask', 'v-clarify', 'v-answer', 'v-draft', 'v-companies', 'v-company'];
+  function showView(name) {
+    VIEWS.forEach(function (id) { $(id).hidden = (id !== name); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Entreprises (stockage sur l'appareil uniquement) ---------- */
+  function loadCompanies() {
+    try {
+      var v = JSON.parse(localStorage.getItem(COMP_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function saveCompanies() {
+    try {
+      localStorage.setItem(COMP_KEY, JSON.stringify(companies));
+      return true;
+    } catch (e) { return false; }
+  }
+  function companyById(id) {
+    for (var i = 0; i < companies.length; i++) if (companies[i].id === id) return companies[i];
+    return null;
+  }
+  function renderCompanySelect() {
+    var cur = $('company-select').value;
+    var html = '<option value="">Aucune entreprise</option>';
+    companies.forEach(function (c) {
+      html += '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>';
+    });
+    $('company-select').innerHTML = html;
+    if (cur && companyById(cur)) $('company-select').value = cur;
+  }
+  function renderCompanyList() {
+    if (!companies.length) {
+      $('company-list').innerHTML = '<p class="small">Vous n\'avez encore ajouté aucune entreprise.</p>';
+      return;
+    }
+    $('company-list').innerHTML = companies.map(function (c) {
+      var n = c.docs.length;
+      return '<div class="row"><div><div class="name">' + esc(c.name) + '</div>' +
+        '<div class="sub">' + n + ' document(s)</div></div>' +
+        '<div class="acts"><button class="btn small-btn ghost" type="button" data-open="' + esc(c.id) + '">Ouvrir</button></div></div>';
+    }).join('');
+  }
+  function openCompany(id) {
+    var c = companyById(id);
+    if (!c) return;
+    editingId = id;
+    $('company-title').textContent = c.name;
+    $('rename').value = c.name;
+    $('doc-msg').innerHTML = '';
+    renderDocs();
+    showView('v-company');
+  }
+  function renderDocs() {
+    var c = companyById(editingId);
+    if (!c) return;
+    if (!c.docs.length) {
+      $('doc-list').innerHTML = '<p class="small">Aucune règle ajoutée pour l\'instant.</p>';
+      return;
+    }
+    $('doc-list').innerHTML = c.docs.map(function (d) {
+      return '<div class="doc"><div class="row" style="border:none;padding:0"><div><div class="name" style="font-size:15px">' +
+        esc(d.name) + '</div><div class="sub">' + (d.kind === 'image' ? 'Photo' : 'Texte') + ' · ' + esc(d.addedAt) + '</div></div>' +
+        '<div class="acts"><button class="btn small-btn danger" type="button" data-deldoc="' + esc(d.id) + '">Supprimer</button></div></div></div>';
+    }).join('');
+  }
+  function today() {
+    var d = new Date();
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+  }
+  function addDoc(doc) {
+    var c = companyById(editingId);
+    if (!c) return;
+    if (c.docs.length >= MAX_DOC_PER_COMPANY) {
+      $('doc-msg').innerHTML = '<div class="msg warn">Vous avez atteint le nombre maximum de documents pour cette entreprise.</div>';
+      return;
+    }
+    c.docs.push(doc);
+    if (!saveCompanies()) {
+      c.docs.pop();
+      $('doc-msg').innerHTML = '<div class="msg warn">Le téléphone n\'a plus assez de place. Supprimez un document, puis réessayez.</div>';
+      return;
+    }
+    $('doc-msg').innerHTML = '<div class="msg info">Document ajouté.</div>';
+    renderDocs();
+    renderCompanyList();
+  }
+
+  /* ---------- Modes de photo ---------- */
+  function setPhotoMode(m) {
+    photoMode = m;
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-row button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === m ? 'true' : 'false');
+    });
+    $('mode-help').innerHTML = HELP[m];
+    $('photo-area').innerHTML = '';
+  }
+
+  /* ---------- Qualité de la photo ---------- */
+  function processPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var maxSide = 1400;
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+
+        var s = 240 / Math.max(w, h);
+        var sw = Math.max(8, Math.round(w * s)), sh = Math.max(8, Math.round(h * s));
+        var sc = document.createElement('canvas');
+        sc.width = sw; sc.height = sh;
+        var sctx = sc.getContext('2d');
+        sctx.drawImage(c, 0, 0, sw, sh);
+        var px = sctx.getImageData(0, 0, sw, sh).data;
+        var g = new Float32Array(sw * sh), sum = 0;
+        for (var i = 0; i < sw * sh; i++) {
+          g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+          sum += g[i];
+        }
+        var mean = sum / (sw * sh), lapSum = 0, lapSq = 0, n = 0;
+        for (var y = 1; y < sh - 1; y++) {
+          for (var x = 1; x < sw - 1; x++) {
+            var k = y * sw + x;
+            var lap = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - sw] - g[k + sw];
+            lapSum += lap; lapSq += lap * lap; n++;
+          }
+        }
+        var variance = lapSq / n - Math.pow(lapSum / n, 2);
+
+        var reason = null;
+        if (mean < 55) reason = 'sombre';
+        else if (mean > 245) reason = 'surexposée';
+        else if (variance < 25) reason = 'floue';
+        resolve({ canvas: c, reason: reason });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+
+  /* Floutage des visages : détection native quand le navigateur la propose */
+  function blurFaces(canvas) {
+    if (!('FaceDetector' in window)) return Promise.resolve(null);
+    var detector;
+    try { detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 30 }); }
+    catch (e) { return Promise.resolve(null); }
+    return detector.detect(canvas).then(function (faces) {
+      var ctx = canvas.getContext('2d');
+      faces.forEach(function (f) {
+        var b = f.boundingBox;
+        var pad = 0.25;
+        var x = Math.max(0, Math.round(b.x - b.width * pad));
+        var y = Math.max(0, Math.round(b.y - b.height * pad));
+        var w = Math.min(canvas.width - x, Math.round(b.width * (1 + 2 * pad)));
+        var h = Math.min(canvas.height - y, Math.round(b.height * (1 + 2 * pad)));
+        if (w < 2 || h < 2) return;
+        var cell = Math.max(6, Math.round(Math.min(w, h) / 6));
+        var tw = Math.max(1, Math.round(w / cell)), th = Math.max(1, Math.round(h / cell));
+        var tmp = document.createElement('canvas');
+        tmp.width = tw; tmp.height = th;
+        var tctx = tmp.getContext('2d');
+        tctx.imageSmoothingEnabled = true;
+        tctx.drawImage(canvas, x, y, w, h, 0, 0, tw, th);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(tmp, 0, 0, tw, th, x, y, w, h);
+      });
+      return faces.length;
+    }).catch(function () { return null; });
+  }
+
+  function onPhotoChosen(e) {
+    var f = e.target.files && e.target.files[0];
+    var area = $('photo-area');
+    area.innerHTML = '';
+    if (!f) return;
+    area.innerHTML = '<p class="small">Vérification de la photo…</p>';
+    processPhoto(f).then(function (r) {
+      if (r.reason) {
+        var msg = r.reason === 'floue' ? 'La photo semble floue.' :
+                  r.reason === 'sombre' ? 'La photo est trop sombre.' : 'La photo est trop claire.';
+        area.innerHTML = '<div class="msg warn">' + msg + ' Reprenez-la, bien éclairée, à plat et sans reflet.</div>' +
+          '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
+        session = null;
+        return;
+      }
+      return blurFaces(r.canvas).then(function (count) {
+        var dataUrl = r.canvas.toDataURL('image/jpeg', 0.85);
+        session = { question: $('question').value.trim(), image: dataUrl, answers: {}, answer: null, mode: photoMode };
+        var html = '<img class="preview" alt="Photo" src="' + dataUrl + '">';
+        if (photoMode === 'lieu') {
+          if (count === null) {
+            html += '<div class="msg warn">Le floutage automatique des visages n\'est pas disponible sur cet appareil. Vérifiez que personne n\'est identifiable sur la photo.</div>' +
+              '<label class="confirm"><input type="checkbox" id="confirm-people"><span>Je confirme qu\'aucune personne n\'est identifiable sur cette photo.</span></label>';
+          } else if (count === 0) {
+            html += '<div class="msg info">Aucun visage détecté sur la photo.</div>';
+          } else {
+            html += '<div class="msg info">' + count + ' visage(s) flouté(s) automatiquement.</div>';
+          }
+        }
+        html += '<button class="btn" id="send-photo" type="button"' + (photoMode === 'lieu' && count === null ? ' disabled' : '') + '>Analyser cette photo</button>' +
+          '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
+        area.innerHTML = html;
+        var cb = $('confirm-people');
+        if (cb) cb.addEventListener('change', function () { $('send-photo').disabled = !cb.checked; });
+      });
+    }).catch(function () {
+      area.innerHTML = '<div class="msg warn">Cette photo ne peut pas être lue. Reprenez-la.</div>';
+    });
+  }
+
+  /* ---------- Recherche : langage courant, synonymes, numéros ---------- */
+  function queryTerms(q) {
+    var base = norm(q).replace(/[^a-z0-9\s\-]/g, ' ').split(/\s+/).filter(function (t) {
+      return t.length >= 3 && !STOP[t];
+    });
+    var terms = [];
+    base.forEach(function (t) {
+      terms.push(t);
+      (SYN[t] || []).forEach(function (s) { terms.push(s); });
+    });
+    return terms.filter(function (t, i) { return terms.indexOf(t) === i; });
+  }
+  function stemOf(t) { return t.length >= 6 ? t.slice(0, 5) : t; }
+
+  function rank(q, limit) {
+    if (!DATA) return [];
+    var num = norm(q).replace(/[\s.]/g, '').toUpperCase();
+    if (/^[LRD]\d/.test(num)) {
+      var key = num.replace(/-/g, '');
+      var direct = DATA.articles.filter(function (a) { return a.i.replace(/-/g, '').indexOf(key) === 0; });
+      return direct.slice(0, limit).map(function (a) { return { s: 10, a: a }; });
+    }
+    var terms = queryTerms(q);
+    if (!terms.length) return [];
+    var stems = terms.map(stemOf);
+    var scored = [];
+    DATA.articles.forEach(function (a) {
+      var s = 0;
+      for (var k = 0; k < stems.length; k++) {
+        if (a._n.indexOf(stems[k]) !== -1) s += 1;
+        if (a._c.indexOf(stems[k]) !== -1) s += 2;
+      }
+      if (s > 0) scored.push({ s: s, a: a });
+    });
+    scored.sort(function (x, y) { return y.s - x.s; });
+    return scored.slice(0, limit);
+  }
+
+  /* Extraits des règles de l'entreprise les plus proches de la question */
+  function companyExcerpts(company, q) {
+    var stems = queryTerms(q).map(stemOf);
+    if (!stems.length) return [];
+    var paras = [];
+    company.docs.forEach(function (d) {
+      if (d.kind !== 'text') return;
+      d.content.split(/\n\s*\n/).forEach(function (p) {
+        var t = p.trim();
+        if (t.length > 30) paras.push({ doc: d.name, text: t, n: norm(t) });
+      });
+    });
+    var scored = paras.map(function (p) {
+      var s = 0;
+      stems.forEach(function (st) { if (p.n.indexOf(st) !== -1) s++; });
+      return { s: s, p: p };
+    }).filter(function (r) { return r.s > 0; });
+    scored.sort(function (x, y) { return y.s - x.s; });
+    return scored.slice(0, 3).map(function (r) { return r.p; });
+  }
+
+  /* ---------- Réponse ---------- */
+  function articleById(id) {
+    if (!DATA) return null;
+    for (var i = 0; i < DATA.articles.length; i++) if (DATA.articles[i].i === id) return DATA.articles[i];
+    return null;
+  }
+
+  var TAGS = { ok: ['ok', 'Conforme'], review: ['review', 'À vérifier'], issue: ['issue', 'Signal'], rule: ['rule', 'Règlement'] };
+
+  function renderAnswer(res) {
+    if (!session) session = { question: '', image: null, answers: {}, answer: null };
+    session.answer = res;
+    var badge = $('badge');
+    var verdicts = {
+      ok: ['ok', 'Conforme à la loi'],
+      review: ['review', 'À vérifier'],
+      bad: ['bad', 'Probablement contraire à la loi']
+    };
+    var v = verdicts[res.verdict] || verdicts.review;
+    badge.className = 'badge ' + v[0];
+    badge.textContent = v[1];
+    $('answer-text').textContent = res.summary || '';
+    $('answer-note').innerHTML = res.note ? '<div class="msg info">' + esc(res.note) + '</div>' : '';
+
+    var obs = '';
+    if (res.observations && res.observations.length) {
+      obs = '<div class="obs"><h2>Ce que nous avons observé</h2>' + res.observations.map(function (o) {
+        var t = TAGS[o.status] || TAGS.review;
+        return '<div class="obs-item"><span class="obs-tag ' + t[0] + '">' + t[1] + '</span><b>' + esc(o.point) + '</b>' +
+          (o.seen ? '<div>' + esc(o.seen) + '</div>' : '') +
+          (o.rule ? '<div class="small">' + esc(o.rule) + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    $('observations').innerHTML = obs;
+
+    var acts = (res.actions && res.actions.length) ? res.actions : [
+      'Demander par écrit à votre employeur une explication ou une correction.',
+      'Garder une copie de votre contrat, de vos bulletins et de vos échanges.',
+      'Contacter votre syndicat, un conseiller du salarié ou l\'inspection du travail. Ces aides sont gratuites.'
+    ];
+    $('actions').innerHTML = acts.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
+    var html = '';
+    (res.articles || []).slice(0, 4).forEach(function (r, i) {
+      var a = articleById(r.id || r);
+      if (!a) return;
+      html += '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
+        '<button class="toggle" type="button" data-target="t' + i + '">Voir l\'article</button></div>' +
+        '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        '<div class="art-text" id="t' + i + '">' + esc(a.x) + '</div></div>';
+    });
+    $('articles').innerHTML = html;
+    showView('v-answer');
+  }
+
+  function renderClarify(questions) {
+    var html = '';
+    questions.forEach(function (q) {
+      var opts = (q.options || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
+      html += '<div class="q-item"><p>' + esc(q.label) + '</p><select data-key="' + esc(q.key) + '">' +
+        '<option value="">Choisir</option>' + opts + '</select></div>';
+    });
+    $('clarify-list').innerHTML = html;
+    showView('v-clarify');
+  }
+
+  function collectAnswers() {
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#clarify-list select'), function (s) {
+      if (s.value) out[s.getAttribute('data-key')] = s.value;
+    });
+    return out;
+  }
+
+  /* Règles de l'entreprise choisie, envoyées avec la demande uniquement */
+  function companyPayload() {
+    var id = $('company-select').value;
+    var c = companyById(id);
+    if (!c) return null;
+    var text = c.docs.filter(function (d) { return d.kind === 'text'; })
+      .map(function (d) { return '[' + d.name + ']\n' + d.content; }).join('\n\n').slice(0, MAX_TEXT);
+    var images = c.docs.filter(function (d) { return d.kind === 'image'; }).slice(0, 3).map(function (d) { return d.content; });
+    return { name: c.name, text: text, images: images };
+  }
+
+  function submit() {
+    if (!session) {
+      var q = $('question').value.trim();
+      if (!q) { $('question').focus(); return; }
+      session = { question: q, image: null, answers: {}, answer: null };
+    }
+    var company = companyPayload();
+    if (!API_URL) {
+      if (session.image) {
+        $('photo-area').innerHTML = '<div class="msg info">L\'analyse de photo n\'est pas encore disponible : le service d\'analyse n\'est pas encore branché.</div>';
+        return;
+      }
+      var found = rank(session.question, 4).map(function (r) { return { id: r.a.i }; });
+      var obs = [];
+      if (company) {
+        companyExcerpts(companyById($('company-select').value), session.question).forEach(function (e) {
+          obs.push({ point: 'Extrait de « ' + company.name + ' » (' + e.doc + ')', seen: e.text, rule: '', status: 'rule' });
+        });
+      }
+      renderAnswer({
+        verdict: 'review',
+        summary: found.length
+          ? 'Voici les articles du Code du travail les plus proches de votre question. Lisez-les pour vérifier votre situation.'
+          : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
+        note: 'Le service de réponse personnalisée n\'est pas encore branché.' +
+          (company && !obs.length ? ' Aucun passage des règles de ' + company.name + ' ne correspond à votre question.' : ''),
+        observations: obs,
+        articles: found
+      });
+      return;
+    }
+    send(company);
+  }
+
+  function send(company) {
+    var body = { question: session.question, answers: collectAnswers() };
+    if (session.image) {
+      body.image = session.image;
+      body.type = session.mode === 'lieu' ? 'workplace' : 'document';
+    }
+    if (company) body.company = company;
+    setBusy(true);
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (res) {
+      setBusy(false);
+      session.image = null;
+      if (res.status === 'unreadable') {
+        $('photo-area').innerHTML = '<div class="msg warn">' + esc(res.message || 'Nous ne lisons pas bien cette photo. Reprenez-la plus près, bien éclairée et à plat.') + '</div>' +
+          '<button class="btn ghost" id="retake" type="button">Reprendre la photo</button>';
+        showView('v-ask');
+        return;
+      }
+      if (res.status === 'needs_info') {
+        session.question = res.question || session.question;
+        renderClarify(res.questions || []);
+        return;
+      }
+      if (company && !res.note) res.note = 'Cette réponse tient compte des règles de ' + company.name + '.';
+      renderAnswer(res);
+    }).catch(function () {
+      setBusy(false);
+      showView('v-ask');
+      $('photo-area').innerHTML = '<div class="msg warn">Le service ne répond pas pour le moment. Réessayez dans un instant.</div>';
+    });
+  }
+
+  function setBusy(on) {
+    ['ask', 'send-photo', 'clarify-go', 'd-gen'].forEach(function (id) {
+      var b = $(id); if (b) b.disabled = on;
+    });
+    $('ask').textContent = on ? 'Analyse en cours…' : 'Obtenir une réponse';
+  }
+
+  /* ---------- Rédaction du message ---------- */
+  function openDraft() {
+    var rec = 'employeur';
+    if (session && session.answer && session.answer.recipient) rec = session.answer.recipient;
+    $('d-recipient').value = rec;
+    $('d-msg').innerHTML = '';
+    $('d-text').hidden = true; $('d-text').value = '';
+    $('d-actions').hidden = true;
+    showView('v-draft');
+  }
+
+  function setFormat(f) {
+    draftFormat = f;
+    Array.prototype.forEach.call(document.querySelectorAll('.fmt button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-fmt') === f ? 'true' : 'false');
+    });
+  }
+
+  function generateDraft() {
+    if (!API_URL) {
+      $('d-msg').innerHTML = '<div class="msg info">La rédaction personnalisée n\'est pas encore disponible : le service d\'analyse n\'est pas encore branché.</div>';
+      return;
+    }
+    var a = session && session.answer ? session.answer : {};
+    setBusy(true);
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY },
+      body: JSON.stringify({
+        type: 'draft',
+        question: session ? session.question : '',
+        summary: a.summary || '',
+        articles: (a.articles || []).map(function (r) { return r.id || r; }),
+        format: draftFormat,
+        recipient: $('d-recipient').value,
+        company: companyPayload()
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (res) {
+      setBusy(false);
+      $('d-msg').innerHTML = '';
+      $('d-text').value = res.text || '';
+      $('d-text').hidden = false;
+      $('d-actions').hidden = false;
+    }).catch(function () {
+      setBusy(false);
+      $('d-msg').innerHTML = '<div class="msg warn">Le message n\'a pas pu être rédigé. Réessayez dans un instant.</div>';
+    });
+  }
+
+  function copyDraft() {
+    var t = $('d-text');
+    var label = $('d-copy');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(function () { label.textContent = 'Texte copié'; });
+    } else {
+      t.select();
+      document.execCommand('copy');
+      label.textContent = 'Texte copié';
+    }
+  }
+
+  function shareDraft() {
+    if (navigator.share) {
+      navigator.share({ text: $('d-text').value }).catch(function () {});
+    } else {
+      $('d-msg').innerHTML = '<div class="msg info">Le partage n\'est pas disponible sur cet appareil. Utilisez « Copier le texte ».</div>';
+    }
+  }
+
+  /* Effacement de la session (les entreprises enregistrées restent sur l'appareil) */
+  function reset() {
+    session = null;
+    $('question').value = '';
+    $('photo').value = '';
+    $('photo-area').innerHTML = '';
+    $('clarify-list').innerHTML = '';
+    $('articles').innerHTML = '';
+    $('actions').innerHTML = '';
+    $('observations').innerHTML = '';
+    $('answer-text').textContent = '';
+    $('answer-note').innerHTML = '';
+    $('d-text').value = ''; $('d-text').hidden = true;
+    $('d-msg').innerHTML = '';
+    $('d-actions').hidden = true;
+    setFormat('court');
+    showView('v-ask');
+  }
+
+  /* ---------- Recherche d'article ---------- */
+  function renderSearch(resetCount) {
+    if (!DATA) return;
+    if (resetCount) searchShown = 20;
+    var q = $('sq').value.trim();
+    if (!q) { $('sresults').innerHTML = ''; $('shint').hidden = false; return; }
+    $('shint').hidden = true;
+    var all = rank(q, 200);
+    if (!all.length) {
+      $('sresults').innerHTML = '<p class="small">Aucun article trouvé. Essayez avec d\'autres mots, par exemple le thème de votre question.</p>';
+      return;
+    }
+    var list = all.slice(0, searchShown);
+    var html = '<p class="small">' + all.length + ' article(s), les plus proches en premier</p>';
+    html += list.map(function (r) {
+      var a = r.a;
+      var key = 's' + a.i.replace(/[^A-Za-z0-9]/g, '');
+      return '<div class="art"><div class="art-head"><span class="art-num">Article ' + esc(a.i) + '</span>' +
+        '<button class="toggle" type="button" data-target="' + key + '">Voir</button></div>' +
+        '<div class="art-ctx">' + esc(DATA.themes[a.t]) + '</div>' +
+        '<div class="art-text" id="' + key + '">' + esc(a.x) + '</div></div>';
+    }).join('');
+    if (all.length > list.length) {
+      html += '<button class="more-btn" id="more" type="button">Afficher plus d\'articles</button>';
+    }
+    $('sresults').innerHTML = html;
+  }
+
+  /* ---------- Événements ---------- */
+  $('ask').addEventListener('click', function () {
+    if (!session || !session.image) {
+      session = { question: $('question').value.trim(), image: null, answers: {}, answer: null };
+    }
+    submit();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+    b.addEventListener('click', function () {
+      $('question').value = b.getAttribute('data-q');
+      session = null;
+      submit();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.mode-row button'), function (b) {
+    b.addEventListener('click', function () { setPhotoMode(b.getAttribute('data-mode')); });
+  });
+  $('photo').addEventListener('change', onPhotoChosen);
+  $('photo-area').addEventListener('click', function (e) {
+    if (e.target.id === 'retake') {
+      session = null;
+      $('photo').value = '';
+      $('photo-area').innerHTML = '';
+      $('photo').click();
+    }
+    if (e.target.id === 'send-photo') {
+      session.question = $('question').value.trim() || (session.mode === 'lieu' ? 'Analyse de mon lieu de travail' : 'Analyse de ce document');
+      submit();
+    }
+  });
+  $('clarify-go').addEventListener('click', function () { send(companyPayload()); });
+  $('clarify-skip').addEventListener('click', function () {
+    if (!session) return;
+    session.answers = {};
+    send(companyPayload());
+  });
+  $('to-draft').addEventListener('click', openDraft);
+  $('d-back').addEventListener('click', function () { showView('v-answer'); });
+  $('d-gen').addEventListener('click', generateDraft);
+  $('d-copy').addEventListener('click', copyDraft);
+  $('d-share').addEventListener('click', shareDraft);
+  Array.prototype.forEach.call(document.querySelectorAll('.fmt button'), function (b) {
+    b.addEventListener('click', function () { setFormat(b.getAttribute('data-fmt')); });
+  });
+  $('reset').addEventListener('click', reset);
+  $('articles').addEventListener('click', function (e) {
+    var b = e.target.closest('.toggle');
+    if (!b) return;
+    var t = $(b.getAttribute('data-target'));
+    var open = t.classList.toggle('open');
+    b.textContent = open ? 'Masquer l\'article' : 'Voir l\'article';
+  });
+
+  /* Entreprises */
+  $('go-companies').addEventListener('click', function (e) {
+    e.preventDefault();
+    renderCompanyList();
+    showView('v-companies');
+  });
+  $('companies-back').addEventListener('click', function () { renderCompanySelect(); showView('v-ask'); });
+  $('add-company').addEventListener('click', function () {
+    var name = $('new-name').value.trim();
+    if (!name) { $('new-name').focus(); return; }
+    var c = { id: uid(), name: name, docs: [] };
+    companies.push(c);
+    if (!saveCompanies()) {
+      companies.pop();
+      alert('Le téléphone n\'a pas pu enregistrer cette entreprise.');
+      return;
+    }
+    $('new-name').value = '';
+    renderCompanyList();
+    openCompany(c.id);
+  });
+  $('company-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (b) openCompany(b.getAttribute('data-open'));
+  });
+  $('company-back').addEventListener('click', function () { renderCompanyList(); showView('v-companies'); });
+  $('rename-save').addEventListener('click', function () {
+    var c = companyById(editingId);
+    var name = $('rename').value.trim();
+    if (!c || !name) return;
+    c.name = name;
+    saveCompanies();
+    $('company-title').textContent = name;
+    renderCompanySelect();
+    renderCompanyList();
+    $('doc-msg').innerHTML = '<div class="msg info">Nom enregistré.</div>';
+  });
+  $('company-delete').addEventListener('click', function () {
+    var c = companyById(editingId);
+    if (!c) return;
+    if (!window.confirm('Supprimer « ' + c.name + ' » et toutes ses règles de ce téléphone ?')) return;
+    companies = companies.filter(function (x) { return x.id !== c.id; });
+    saveCompanies();
+    editingId = null;
+    renderCompanySelect();
+    renderCompanyList();
+    showView('v-companies');
+  });
+  $('doc-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-deldoc]');
+    if (!b) return;
+    var c = companyById(editingId);
+    if (!c) return;
+    if (!window.confirm('Supprimer ce document ?')) return;
+    c.docs = c.docs.filter(function (d) { return d.id !== b.getAttribute('data-deldoc'); });
+    saveCompanies();
+    renderDocs();
+    renderCompanyList();
+  });
+  $('doc-text-add').addEventListener('click', function () {
+    var t = $('doc-text').value.trim();
+    if (!t) return;
+    if (t.length > MAX_TEXT) {
+      $('doc-msg').innerHTML = '<div class="msg warn">Ce texte est trop long. Ajoutez-le en plusieurs parties.</div>';
+      return;
+    }
+    addDoc({ id: uid(), kind: 'text', name: 'Texte collé le ' + today(), content: t, addedAt: today() });
+    $('doc-text').value = '';
+  });
+  $('doc-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (/^text\//.test(f.type) || /\.txt$/i.test(f.name)) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var t = String(reader.result || '').trim();
+        if (!t) return;
+        if (t.length > MAX_TEXT) {
+          $('doc-msg').innerHTML = '<div class="msg warn">Ce fichier est trop long.</div>';
+          return;
+        }
+        addDoc({ id: uid(), kind: 'text', name: f.name, content: t, addedAt: today() });
+      };
+      reader.readAsText(f);
+      return;
+    }
+    $('doc-msg').innerHTML = '<div class="msg info">Lecture de la photo…</div>';
+    processPhoto(f).then(function (r) {
+      if (r.reason) {
+        $('doc-msg').innerHTML = '<div class="msg warn">La photo est ' + (r.reason === 'floue' ? 'floue' : r.reason === 'sombre' ? 'trop sombre' : 'trop claire') + '. Reprenez-la, bien à plat et bien éclairée.</div>';
+        return;
+      }
+      var dataUrl = r.canvas.toDataURL('image/jpeg', 0.8);
+      addDoc({ id: uid(), kind: 'image', name: 'Photo du ' + today(), content: dataUrl, addedAt: today() });
+    }).catch(function () {
+      $('doc-msg').innerHTML = '<div class="msg warn">Ce fichier ne peut pas être lu.</div>';
+    });
+  });
+
+  $('sq').addEventListener('input', function () { renderSearch(true); });
+  $('sresults').addEventListener('click', function (e) {
+    if (e.target.id === 'more') { searchShown += 20; renderSearch(false); return; }
+    var b = e.target.closest('.toggle');
+    if (!b) return;
+    var t = $(b.getAttribute('data-target'));
+    var open = t.classList.toggle('open');
+    b.textContent = open ? 'Masquer' : 'Voir';
+  });
+
+  renderCompanySelect();
+
+  fetch('data/articles.json')
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (json) {
+      DATA = json;
+      DATA.articles.forEach(function (a) {
+        a._n = norm(a.i + ' ' + a.c + ' ' + a.x);
+        a._c = norm(a.c + ' ' + DATA.themes[a.t]);
+      });
+      renderSearch(true);
+    })
+    .catch(function () {
+      $('sresults').innerHTML = '<p class="small">Les textes n\'ont pas pu être chargés. Réessayez plus tard.</p>';
+    });
+})();
+</script>
+</body>
+</html>
