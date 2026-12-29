@@ -88,6 +88,8 @@
   .art-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .art-num { font-weight: 700; color: var(--accent); }
   .art-ctx { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid #c9d1d9; background: #fff; border-radius: 16px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
   .pick { display: inline-block; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-bg); border-radius: 8px; padding: 3px 9px; margin-top: 6px; }
   .excerpt { font-size: 14px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 9px 11px; margin-top: 8px; line-height: 1.55; }
   .art-text { display: none; margin-top: 10px; font-size: 15px; white-space: pre-line; line-height: 1.6; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
@@ -282,8 +284,19 @@
     casque: ['protection', 'individuelle'], lunettes: ['protection', 'individuelle'], gants: ['protection', 'individuelle'],
     dimanche: ['repos'],
     chauffage: ['chauffage', 'temperature', 'aeration'], chaleur: ['temperature', 'chauffage'],
-    accident: ['accident', 'securite'], affichage: ['affichage', 'affiche']
+    accident: ['accident', 'securite'], affichage: ['affichage', 'affiche'],
+    virer: ['licenciement'], vire: ['licenciement'], viree: ['licenciement'], renvoye: ['licenciement'], renvoyee: ['licenciement'], renvoi: ['licenciement'],
+    virement: ['salaire', 'paie'], paye: ['salaire'], payee: ['salaire'], argent: ['salaire'],
+    vacances: ['conges', 'conge'], arret: ['maladie', 'arret'],
+    insulte: ['harcelement'], insultes: ['harcelement'], humiliation: ['harcelement'],
+    cdi: ['contrat'], cdd: ['contrat', 'determinee'],
+    blesse: ['accident'], blessee: ['accident'], blessure: ['accident']
   };
+
+  /* Sujets couverts : affichés quand la recherche ne trouve rien */
+  var TOPICS = ['Accident du travail', 'Vestiaire ou salle de pause', 'Heures supplémentaires', 'Congés payés', 'Démission',
+    'Licenciement', 'Salaire impayé', 'Bulletin de paie', 'Harcèlement', 'Période d’essai', 'Arrêt maladie', 'CDD',
+    'Rupture conventionnelle', 'Grossesse', 'Travail de nuit', 'Retenue sur salaire', 'Temps partiel', 'Visite médicale', 'Sécurité au travail'];
 
   var session = null; /* données en mémoire uniquement, effacées à la fin */
   var draftFormat = 'court';
@@ -774,7 +787,10 @@
     var qHtml = (session && session.question)
       ? '<div class="small your-q"><b>Votre question :</b> « ' + esc(session.question) + ' »</div>'
       : '';
-    $('observations').innerHTML = qHtml + reponseHtml + obs;
+    var topicsHtml = res.topics ? '<div class="obs"><h2>Sujets couverts</h2><div class="chips">' +
+      res.topics.map(function (t) { return '<button type="button" class="chip" data-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
+      '</div></div>' : '';
+    $('observations').innerHTML = qHtml + reponseHtml + topicsHtml + obs;
 
     var acts = (res.actions && res.actions.length) ? res.actions : [
       'Demander par écrit à votre employeur une explication ou une correction.',
@@ -889,6 +905,7 @@
       });
     }
     var notes = caseNotes(q).concat(extraNotes);
+    var topics = found.length ? null : TOPICS;
     if (company && !obs.length) notes.push('Aucun passage des règles de ' + company.name + ' ne correspond à votre question.');
     renderAnswer({
       verdict: 'review',
@@ -897,6 +914,7 @@
         : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
       note: notes.join(' ') || 'Cette version classe les articles par mots-clés, sans analyse personnalisée. Lisez-les et vérifiez votre situation.',
       reponse: reponse,
+      topics: topics,
       observations: obs,
       articles: found
     });
@@ -1147,6 +1165,14 @@
       submit();
     }
   });
+  $('observations').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b) return;
+    $('question').value = b.getAttribute('data-topic');
+    session = null;
+    submit();
+  });
+
   $('clarify-go').addEventListener('click', function () {
     if (!API_URL) { localAnswer(collectAnswers()); return; }
     send(companyPayload());
