@@ -185,6 +185,15 @@
       <button type="button" data-fmt="lettre" aria-pressed="false">Lettre formelle</button>
     </div>
 
+    <label class="q" for="d-nom" style="margin-top:14px">Votre nom</label>
+    <input id="d-nom" type="text" autocomplete="name">
+    <label class="q" for="d-employeur" style="margin-top:10px">Nom de l’employeur</label>
+    <input id="d-employeur" type="text">
+    <label class="q" for="d-date" style="margin-top:10px">Date des faits</label>
+    <input id="d-date" type="text" placeholder="ex. 12 décembre 2026">
+    <label class="q" for="d-faits" style="margin-top:10px">Décrivez les faits, en vos mots (facultatif)</label>
+    <textarea id="d-faits" rows="4"></textarea>
+
     <button class="btn" id="d-gen" type="button">Générer le message</button>
     <div id="d-msg"></div>
     <textarea id="d-text" class="draft" hidden aria-label="Message généré"></textarea>
@@ -552,7 +561,7 @@
   /* Situations courantes : article le plus précis, vérifié dans la base.
      g : groupes de mots (il faut un mot de chaque groupe) ; ids : articles ciblés. */
   var CASES = [
-    { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'],
+    { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'], draft: 'accident',
       note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Adressez-vous à la CPAM et à un médecin.',
       reponse: [
         'Signalez l\'accident à votre employeur par écrit si possible, sans attendre. C\'est la première démarche.',
@@ -599,7 +608,7 @@
         'Mettez votre démission par écrit, et gardez une copie datée.',
         'Une rupture abusive à votre initiative peut ouvrir un droit à dommages et intérêts pour l’employeur (L1237-2). Ne partez pas sans avoir vérifié votre situation auprès d’un syndicat.'
       ] },
-    { g: [['licencie', 'licenciement', 'licencier', 'renvoye', 'renvoi']], ids: ['L1232-1', 'L1232-2', 'L1232-6', 'L1234-1'],
+    { g: [['licencie', 'licenciement', 'licencier', 'renvoye', 'renvoi']], ids: ['L1232-1', 'L1232-2', 'L1232-6', 'L1234-1'], draft: 'licenciement',
       reponse: [
         'Un licenciement doit reposer sur une cause réelle et sérieuse (L1232-1).',
         'Avant toute décision, l’employeur doit vous convoquer par écrit à un entretien préalable (L1232-2).',
@@ -956,9 +965,58 @@
     });
   }
 
+  /* Modèles de messages sans IA : l'application remplit les champs saisis */
+  var DRAFTS = {
+    accident: {
+      objet: 'Accident du travail',
+      corps: function (f) {
+        return 'Je vous informe avoir été victime d’un accident du travail le ' + f.date + '.';
+      }
+    },
+    licenciement: {
+      objet: 'Demande de précisions sur mon licenciement',
+      corps: function (f) {
+        return 'Je fais suite à la notification de mon licenciement du ' + f.date + '.\n\nJe vous demande de me communiquer par écrit les motifs précis de ce licenciement, ainsi que le calcul de mon indemnité de licenciement.';
+      }
+    }
+  };
+
+  function draftLocal() {
+    var t = ' ' + norm(session && session.question ? session.question : '').replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
+    var key = null;
+    CASES.forEach(function (c) {
+      if (!key && c.draft && caseMatches(c, t)) key = c.draft;
+    });
+    if (!key || !DRAFTS[key]) return null;
+    var d = DRAFTS[key];
+    var f = {
+      nom: $('d-nom').value.trim() || '[votre nom]',
+      employeur: $('d-employeur').value.trim() || '[nom de l’employeur]',
+      date: $('d-date').value.trim() || '[date des faits]',
+      faits: $('d-faits').value.trim()
+    };
+    var dest = $('d-recipient').value;
+    var corps = d.corps(f) + (f.faits ? '\n\n' + f.faits : '');
+    if (draftFormat === 'lettre') {
+      var head = (key === 'licenciement' ? 'Par lettre recommandée avec accusé de réception\n\n' : '') +
+        f.nom + '\n' + (dest === 'employeur' ? f.employeur : dest) + '\n\n';
+      return head + 'Objet : ' + d.objet + '\n\nMadame, Monsieur,\n\n' + corps +
+        '\n\nJe vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.\n\n' + f.nom;
+    }
+    return 'Objet : ' + d.objet + '\n\n' + corps + '\n\n' + f.nom;
+  }
+
   function generateDraft() {
     if (!API_URL) {
-      $('d-msg').innerHTML = '<div class="msg info">La rédaction personnalisée n\'est pas encore disponible : le service d\'analyse n\'est pas encore branché.</div>';
+      var txt = draftLocal();
+      if (txt === null) {
+        $('d-msg').innerHTML = '<div class="msg info">Pas encore de modèle pour cette situation. Décrivez vos faits et adressez-vous à votre syndicat.</div>';
+        return;
+      }
+      $('d-msg').innerHTML = '';
+      $('d-text').value = txt;
+      $('d-text').hidden = false;
+      $('d-actions').hidden = false;
       return;
     }
     var a = session && session.answer ? session.answer : {};
