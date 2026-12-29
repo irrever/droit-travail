@@ -88,6 +88,9 @@
   .art-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .art-num { font-weight: 700; color: var(--accent); }
   .art-ctx { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .your-q { font-size: 18px; line-height: 1.5; background: #f3f5f7; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .reponse-box { border: 2px solid #c62828; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .reponse-box h2 { color: #c62828; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1px solid #c9d1d9; background: #fff; border-radius: 16px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
   .pick { display: inline-block; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-bg); border-radius: 8px; padding: 3px 9px; margin-top: 6px; }
@@ -780,12 +783,12 @@
     }
     var reponseHtml = '';
     if (res.reponse && res.reponse.length) {
-      reponseHtml = '<div class="obs"><h2>Ce qu\'il faut savoir</h2>' + res.reponse.map(function (p) {
+      reponseHtml = '<div class="obs reponse-box"><h2>Ce qu\'il faut savoir</h2>' + res.reponse.map(function (p) {
         return '<div class="obs-item"><div>' + esc(p) + '</div></div>';
       }).join('') + '</div>';
     }
     var qHtml = (session && session.question)
-      ? '<div class="small your-q"><b>Votre question :</b> « ' + esc(session.question) + ' »</div>'
+      ? '<div class="your-q"><b>Votre question :</b> « ' + esc(session.question) + ' »</div>'
       : '';
     var topicsHtml = res.topics ? '<div class="obs"><h2>Sujets couverts</h2><div class="chips">' +
       res.topics.map(function (t) { return '<button type="button" class="chip" data-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
