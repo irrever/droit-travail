@@ -554,6 +554,13 @@
   var CASES = [
     { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'],
       note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Adressez-vous à la CPAM et à un médecin.',
+      reponse: [
+        'Signalez l\'accident à votre employeur par écrit si possible, sans attendre. C\'est la première démarche.',
+        'Consultez un médecin, même si la blessure paraît légère. C\'est lui qui constate la blessure et qui délivre les arrêts de travail. Gardez tous ces documents.',
+        'Un témoin n\'est pas une condition pour reconnaître un accident. Le constat médical, un message, une photo ou une déclaration écrite comptent comme preuves. Un témoin reste utile, s\'il y en a un.',
+        'La déclaration officielle se fait auprès de la CPAM, dans les délais fixés par le Code de la sécurité sociale, qui n\'est pas dans cette application. Vérifiez-les auprès de la CPAM ou d\'un syndicat.',
+        'Si l\'accident a eu lieu pendant le travail, votre contrat est suspendu pendant l\'arrêt (article L1226-7). Ce n\'est pas le cas pour un accident de trajet.'
+      ],
       q: [
         { key: 'arret', label: 'Avez-vous été soigné ou arrêté ?', options: ['Oui, soigné ou arrêté', 'Non'] },
         { key: 'employeur', label: 'Votre employeur est-il prévenu ?', options: ['Oui, par écrit', 'Oui, à l\'oral', 'Non, pas encore'] },
@@ -711,7 +718,13 @@
           (o.rule ? '<div class="small">' + esc(o.rule) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }
-    $('observations').innerHTML = obs;
+    var reponseHtml = '';
+    if (res.reponse && res.reponse.length) {
+      reponseHtml = '<div class="obs"><h2>Ce qu\'il faut savoir</h2>' + res.reponse.map(function (p) {
+        return '<div class="obs-item"><div>' + esc(p) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    $('observations').innerHTML = reponseHtml + obs;
 
     var acts = (res.actions && res.actions.length) ? res.actions : [
       'Demander par écrit à votre employeur une explication ou une correction.',
@@ -805,8 +818,10 @@
     var t = ' ' + norm(q).replace(/[^a-z0-9\s\-]/g, ' ') + ' ';
     var extraNotes = [];
     var drop = [];
+    var reponse = [];
     CASES.forEach(function (c) {
       if (!caseMatches(c, t)) return;
+      if (c.reponse && !reponse.length) reponse = c.reponse.slice();
       (c.rules || []).forEach(function (r) {
         if (answers[r.key] === r.value) {
           extraNotes.push(r.note);
@@ -831,6 +846,7 @@
         ? 'Voici les articles du Code du travail les plus proches de votre question. Lisez-les pour vérifier votre situation.'
         : 'Nous n\'avons pas trouvé d\'article correspondant. Reformulez, ou contactez votre syndicat ou l\'inspection du travail.',
       note: notes.join(' ') || 'Cette version classe les articles par mots-clés, sans analyse personnalisée. Lisez-les et vérifiez votre situation.',
+      reponse: reponse,
       observations: obs,
       articles: found
     });

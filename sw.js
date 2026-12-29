@@ -1,6 +1,6 @@
 // Mode hors réseau : l'application et la base d'articles sont gardées sur le téléphone.
 // Quand le réseau est là, la version la plus récente est utilisée et mise en cache.
-var CACHE = 'droit-travail-v2';
+var CACHE = 'droit-travail-v3';
 var FILES = ['./', './index.html', './data/articles.json'];
 
 self.addEventListener('install', function (event) {
