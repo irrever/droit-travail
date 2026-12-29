@@ -581,22 +581,60 @@
         { key: 'restau', value: 'Non', note: 'Dans les entreprises d\'au moins 50 salariés, un local de restauration doit être mis à disposition (R4228-22) : signalez-le à votre employeur ou au CSE.' }
       ] },
     { g: [['pause', 'repos'], ['temps', 'minute', 'minutes', 'heure', 'heures', 'six', 'quotidien', 'journee']], ids: ['L3121-16'] },
-    { g: [['heure', 'heures'], ['supplementaire', 'supplementaires', 'sup', 'supp']], ids: ['L3121-28', 'L3121-36'] },
-    { g: [['conge', 'conges']], ids: ['L3141-3', 'L3141-24'] },
-    { g: [['demission', 'demissionne', 'demissionner', 'preavis']], ids: ['L1237-1'] },
-    { g: [['licencie', 'licenciement', 'licencier', 'renvoye', 'renvoi']], ids: ['L1232-1', 'L1234-1'] },
+    { g: [['heure', 'heures'], ['supplementaire', 'supplementaires', 'sup', 'supp']], ids: ['L3121-28', 'L3121-36'],
+      reponse: [
+        'Toute heure au-delà de la durée légale hebdomadaire est une heure supplémentaire, qui ouvre droit à une majoration (L3121-28).',
+        'À défaut d’accord collectif, les heures supplémentaires sont payées selon la règle fixée par l’article L3121-36.',
+        'Gardez un relevé de vos heures : agenda, badgeuse, messages. C’est la preuve la plus utile.'
+      ] },
+    { g: [['conge', 'conges']], ids: ['L3141-3', 'L3141-24'],
+      reponse: [
+        'Vous acquérez deux jours et demi ouvrables de congé par mois de travail effectif (L3141-3).',
+        'À la fin du contrat, si vos congés n’ont pas été pris, une indemnité égale au dixième de votre rémunération est due (L3141-24).',
+        'Vérifiez le solde de vos congés sur votre bulletin de paie, et demandez-le par écrit si rien n’est indiqué.'
+      ] },
+    { g: [['demission', 'demissionne', 'demissionner', 'preavis']], ids: ['L1237-1', 'L1237-2'],
+      reponse: [
+        'Le préavis est fixé par la loi, par la convention collective ou par votre contrat (L1237-1). Vérifiez sa durée avant de partir.',
+        'Mettez votre démission par écrit, et gardez une copie datée.',
+        'Une rupture abusive à votre initiative peut ouvrir un droit à dommages et intérêts pour l’employeur (L1237-2). Ne partez pas sans avoir vérifié votre situation auprès d’un syndicat.'
+      ] },
+    { g: [['licencie', 'licenciement', 'licencier', 'renvoye', 'renvoi']], ids: ['L1232-1', 'L1232-2', 'L1232-6', 'L1234-1'],
+      reponse: [
+        'Un licenciement doit reposer sur une cause réelle et sérieuse (L1232-1).',
+        'Avant toute décision, l’employeur doit vous convoquer par écrit à un entretien préalable (L1232-2).',
+        'La lettre de licenciement doit indiquer le ou les motifs, et elle est envoyée en recommandé avec avis de réception (L1232-6).',
+        'Si vous êtes licencié, vous avez droit à une indemnité de licenciement selon votre ancienneté (L1234-1). Demandez son calcul à l’employeur par écrit.',
+        'Pour contester, ne tardez pas : rapprochez-vous rapidement d’un syndicat ou d’un conseiller du salarié.'
+      ] },
     { g: [['bulletin', 'fiche', 'paie', 'payslip']], ids: ['L3243-2'] },
     { g: [['repos'], ['quotidien', 'soir', 'nuit', 'journee']], ids: ['L3131-1'] },
     { g: [['inapte', 'inaptitude']], ids: ['L1226-10', 'L1226-12'] },
     { g: [['arret', 'maladie', 'malade']], ids: ['L1226-1'] },
-    { g: [['essai', 'periode']], ids: ['L1221-19'] },
+    { g: [['essai', 'periode']], ids: ['L1221-19'],
+      reponse: [
+        'La période d’essai a une durée maximale fixée par la loi, qui dépend de la catégorie du salarié (L1221-19).',
+        'Vérifiez qu’elle figure bien dans votre contrat, et qu’elle est précisée par écrit.'
+      ] },
     { g: [['cdd', 'determinee', 'determine']], ids: ['L1243-1'] },
     { g: [['rupture'], ['conventionnelle', 'convention']], ids: ['L1237-11'] },
     { g: [['enceinte', 'grossesse', 'maternite', 'bebe']], ids: ['L1225-4', 'L1225-17'] },
-    { g: [['harcelement', 'harcele', 'harcelee', 'humilie', 'humiliee']], ids: ['L1152-1'] },
+    { g: [['harcelement', 'harcele', 'harcelee', 'humilie', 'humiliee']], ids: ['L1152-1'],
+      reponse: [
+        'Aucun salarié ne doit subir de harcèlement moral (L1152-1).',
+        'Notez par écrit les faits, avec les dates, les heures et les témoins éventuels. Gardez les messages et les courriels.',
+        'Parlez-en au médecin du travail, aux représentants du personnel (CSE), ou à l’inspection du travail.',
+        'Le Défenseur des droits peut être saisi gratuitement.'
+      ] },
     { g: [['discrimination', 'discrimine', 'discriminee', 'handicap']], ids: ['L1132-1'] },
     { g: [['nuit', 'nocturne']], ids: ['L3122-1'] },
-    { g: [['salaire'], ['mois', 'retard', 'paye', 'payer', 'impaye', 'verse', 'virement']], ids: ['L3242-1', 'L3245-1'] },
+    { g: [['salaire'], ['mois', 'retard', 'paye', 'payer', 'impaye', 'verse', 'virement']], ids: ['L3242-1', 'L3245-1', 'L3243-2'],
+      reponse: [
+        'Le salaire est mensuel (L3242-1). S’il n’est pas versé, commencez par demander le paiement par écrit, et gardez la preuve.',
+        'Demandez votre bulletin de paie : l’employeur doit le remettre (L3243-2).',
+        'Vous pouvez réclamer le paiement pendant trois ans (L3245-1).',
+        'Si l’employeur ne répond pas, saisissez le conseil de prud’hommes, ou faites-vous aider par un syndicat.'
+      ] },
     { g: [['retenue', 'retenir', 'retenu']], ids: ['L3251-1'] },
     { g: [['partiel']], ids: ['L3123-6'] },
     { g: [['visite', 'medecin', 'medical', 'suivi']], ids: ['L4624-1'] },
