@@ -762,7 +762,10 @@
         return '<div class="obs-item"><div>' + esc(p) + '</div></div>';
       }).join('') + '</div>';
     }
-    $('observations').innerHTML = reponseHtml + obs;
+    var qHtml = (session && session.question)
+      ? '<div class="small your-q"><b>Votre question :</b> « ' + esc(session.question) + ' »</div>'
+      : '';
+    $('observations').innerHTML = qHtml + reponseHtml + obs;
 
     var acts = (res.actions && res.actions.length) ? res.actions : [
       'Demander par écrit à votre employeur une explication ou une correction.',
