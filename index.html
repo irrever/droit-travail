@@ -795,7 +795,9 @@
     var topicsHtml = res.topics ? '<div class="obs"><h2>Sujets couverts</h2><div class="chips">' +
       res.topics.map(function (t) { return '<button type="button" class="chip" data-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
       '</div></div>' : '';
-    $('observations').innerHTML = qHtml + reponseHtml + topicsHtml + obs;
+    var legHtml = '<div class="obs"><p class="small">Pour vérifier un texte, ouvrez le site officiel et cherchez avec vos mots-clés.</p>' +
+      '<a class="btn ghost" href="https://www.legifrance.gouv.fr/" target="_blank" rel="noopener">Ouvrir Légifrance</a></div>';
+    $('observations').innerHTML = qHtml + reponseHtml + topicsHtml + obs + legHtml;
 
     var acts = (res.actions && res.actions.length) ? res.actions : [
       'Demander par écrit à votre employeur une explication ou une correction.',
