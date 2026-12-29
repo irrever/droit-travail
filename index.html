@@ -577,6 +577,8 @@
   /* Situations courantes : article le plus précis, vérifié dans la base.
      g : groupes de mots (il faut un mot de chaque groupe) ; ids : articles ciblés. */
   var CASES = [
+    { g: [['temoin', 'temoins']], ids: [],
+      note: 'L’absence de témoin ne suffit pas, à elle seule, à refuser la déclaration d’un accident. Demandez par écrit à votre employeur le motif de son refus, et gardez votre constat médical et tout élément de preuve.' },
     { g: [['accident', 'blesse', 'blessee', 'blessure', 'blessures', 'blesser']], ids: ['L1226-7', 'L1226-10', 'L4121-1'], draft: 'accident',
       note: 'La déclaration de l\'accident et le rôle des témoins relèvent du Code de la sécurité sociale, qui n\'est pas dans cette application. Adressez-vous à la CPAM et à un médecin.',
       reponse: [
@@ -991,7 +993,7 @@
     accident: {
       objet: 'Accident du travail',
       corps: function (f) {
-        return 'Je vous informe avoir été victime d’un accident du travail le ' + f.date + '.';
+        return 'Je vous informe avoir été victime d’un accident du travail le ' + f.date + '.\n\nJe n’étais pas accompagné au moment des faits. Si vous me demandez un témoin, je vous prie de m’indiquer par écrit le motif de cette demande, car l’absence de témoin ne m’empêche pas de faire ma déclaration.';
       }
     },
     licenciement: {
